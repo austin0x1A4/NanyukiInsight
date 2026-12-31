@@ -150,42 +150,105 @@
         <button id="closeScanBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
       </div>
       <div class="modal-body">
-        <p class="modal-info">
-          Upload or take a photo of a <strong>product label</strong> or a <strong>supplier delivery note</strong>.
-          AI will read the names &amp; quantities and match them to your existing inventory for confirmation.
-          <em>Requires Admin login &amp; <code>GEMINI_API_KEY</code>.</em>
-        </p>
-        <div class="scan-controls">
-          <input id="scanFileInput" type="file" accept="image/*" capture="environment" />
-          <select id="scanModeSelect" class="select-control" aria-label="Scan mode">
-            <option value="auto">Auto Detect</option>
-            <option value="single_label">Single Product Label</option>
-            <option value="delivery_note">Supplier Delivery Note</option>
-          </select>
-          <button id="analyzeScanBtn" class="btn btn-primary" type="button">Analyze Image</button>
+        <div class="scan-tabs" role="tablist">
+          <button id="tabScanAI" class="scan-tab active" type="button" role="tab" aria-selected="true">Scan Photo (AI)</button>
+          <button id="tabUnlabelled" class="scan-tab" type="button" role="tab" aria-selected="false">Unlabelled / Loose Goods</button>
         </div>
-        <div id="scanPreviewWrap" class="scan-preview-wrap hidden">
-          <img id="scanPreviewImg" alt="Preview of scanned stock image" />
+
+        <div id="panelScanAI">
+          <p class="modal-info">
+            Upload or take a photo of a <strong>product label</strong> or a <strong>supplier delivery note</strong>.
+            AI will read the names &amp; quantities and match them to your existing inventory for confirmation.
+            <em>Requires Admin login &amp; <code>GEMINI_API_KEY</code>.</em>
+          </p>
+          <div class="scan-controls">
+            <input id="scanFileInput" type="file" accept="image/*" capture="environment" />
+            <select id="scanModeSelect" class="select-control" aria-label="Scan mode">
+              <option value="auto">Auto Detect</option>
+              <option value="single_label">Single Product Label</option>
+              <option value="delivery_note">Supplier Delivery Note</option>
+            </select>
+            <button id="analyzeScanBtn" class="btn btn-primary" type="button">Analyze Image</button>
+          </div>
+          <div id="scanPreviewWrap" class="scan-preview-wrap hidden">
+            <img id="scanPreviewImg" alt="Preview of scanned stock image" />
+          </div>
+          <div id="scanStatus" class="muted hidden"></div>
+          <div id="scanResultsWrap" class="scan-results-wrap hidden">
+            <table class="scan-table">
+              <thead>
+                <tr>
+                  <th>Add</th>
+                  <th>Detected Label</th>
+                  <th>Matched Inventory Product</th>
+                  <th>Match</th>
+                  <th>Qty</th>
+                  <th>Buy Price</th>
+                </tr>
+              </thead>
+              <tbody id="scanResultsBody"></tbody>
+            </table>
+          </div>
+          <div class="modal-footer">
+            <button id="cancelScanBtn" class="btn btn-outline" type="button">Close</button>
+            <button id="confirmScanBtn" class="btn btn-primary hidden" type="button">Confirm &amp; Add Selected Stock</button>
+          </div>
         </div>
-        <div id="scanStatus" class="muted hidden"></div>
-        <div id="scanResultsWrap" class="scan-results-wrap hidden">
-          <table class="scan-table">
-            <thead>
-              <tr>
-                <th>Add</th>
-                <th>Detected Label</th>
-                <th>Matched Inventory Product</th>
-                <th>Match</th>
-                <th>Qty</th>
-                <th>Buy Price</th>
-              </tr>
-            </thead>
-            <tbody id="scanResultsBody"></tbody>
-          </table>
-        </div>
-        <div class="modal-footer">
-          <button id="cancelScanBtn" class="btn btn-outline" type="button">Close</button>
-          <button id="confirmScanBtn" class="btn btn-primary hidden" type="button">Confirm &amp; Add Selected Stock</button>
+
+        <div id="panelUnlabelled" class="hidden">
+          <p class="modal-info">
+            Quickly restock <strong>loose or unlabelled goods</strong> (sugar, rice, <em>ndengu</em>, beans) or convert a sealed sack/pack into loose stock (<strong>Break Bulk</strong>).
+          </p>
+          <form id="looseRestockForm" class="loose-form">
+            <label class="field">
+              <span>Select Loose / Unlabelled Product</span>
+              <select id="looseProductSelect" class="select-control" required>
+                <option value="">Loading loose items...</option>
+              </select>
+            </label>
+
+            <div class="quick-qty-row">
+              <button type="button" class="chip active" id="modeDirectBtn">Direct Restock</button>
+              <button type="button" class="chip" id="modeBreakBulkBtn">Break Bulk (Sack &rarr; Loose)</button>
+            </div>
+
+            <div id="directFields">
+              <label class="field">
+                <span>Quantity to Add</span>
+                <input id="looseQtyInput" type="number" min="0.001" step="0.001" value="10" />
+              </label>
+              <div class="quick-qty-row" id="loosePresets" style="margin-top:6px;">
+                <button type="button" class="chip" data-loose-qty="5">+5</button>
+                <button type="button" class="chip" data-loose-qty="10">+10</button>
+                <button type="button" class="chip" data-loose-qty="25">+25</button>
+                <button type="button" class="chip" data-loose-qty="50">+50</button>
+              </div>
+            </div>
+
+            <div id="breakBulkFields" class="hidden">
+              <div class="bulk-grid">
+                <label class="field">
+                  <span>Sacks / Packs</span>
+                  <input id="bulkPackCount" type="number" min="1" step="1" value="1" />
+                </label>
+                <label class="field">
+                  <span>Units per Sack</span>
+                  <input id="bulkPackSize" type="number" min="0.001" step="0.001" value="50" />
+                </label>
+                <label class="field">
+                  <span>Total Sack Cost (KES, optional)</span>
+                  <input id="bulkTotalCost" type="number" min="0" step="0.01" placeholder="e.g. 6500" />
+                </label>
+              </div>
+            </div>
+
+            <div id="bulkPreview" class="bulk-preview hidden"></div>
+
+            <div class="modal-footer">
+              <button id="cancelLooseBtn" class="btn btn-outline" type="button">Close</button>
+              <button id="submitLooseBtn" class="btn btn-primary" type="submit">Add Loose Stock</button>
+            </div>
+          </form>
         </div>
       </div>
     </div>

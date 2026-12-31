@@ -46,6 +46,24 @@
     scanResultsWrap: document.getElementById("scanResultsWrap"),
     scanResultsBody: document.getElementById("scanResultsBody"),
     confirmScanBtn: document.getElementById("confirmScanBtn"),
+    tabScanAI: document.getElementById("tabScanAI"),
+    tabUnlabelled: document.getElementById("tabUnlabelled"),
+    panelScanAI: document.getElementById("panelScanAI"),
+    panelUnlabelled: document.getElementById("panelUnlabelled"),
+    looseRestockForm: document.getElementById("looseRestockForm"),
+    looseProductSelect: document.getElementById("looseProductSelect"),
+    modeDirectBtn: document.getElementById("modeDirectBtn"),
+    modeBreakBulkBtn: document.getElementById("modeBreakBulkBtn"),
+    directFields: document.getElementById("directFields"),
+    breakBulkFields: document.getElementById("breakBulkFields"),
+    looseQtyInput: document.getElementById("looseQtyInput"),
+    loosePresets: document.getElementById("loosePresets"),
+    bulkPackCount: document.getElementById("bulkPackCount"),
+    bulkPackSize: document.getElementById("bulkPackSize"),
+    bulkTotalCost: document.getElementById("bulkTotalCost"),
+    bulkPreview: document.getElementById("bulkPreview"),
+    cancelLooseBtn: document.getElementById("cancelLooseBtn"),
+    submitLooseBtn: document.getElementById("submitLooseBtn"),
     logsDrawer: document.getElementById("logsDrawer"),
     logsList: document.getElementById("logsList"),
     drawerBackdrop: document.getElementById("drawerBackdrop"),
@@ -540,6 +558,156 @@
   }
   els.closeScanBtn.addEventListener("click", closeScanModal);
   els.cancelScanBtn.addEventListener("click", closeScanModal);
+  if (els.cancelLooseBtn) {
+    els.cancelLooseBtn.addEventListener("click", closeScanModal);
+  }
+
+  // Tabs inside Scan modal
+  let looseMode = "direct"; // "direct" | "bulk"
+  let looseProducts = [];
+
+  async function loadLooseProducts() {
+    try {
+      const data = await apiFetch("/api/products/?allow_fractional=true");
+      looseProducts = data.results || data;
+      if (!looseProducts.length) {
+        els.looseProductSelect.innerHTML = `<option value="">No loose/fractional products yet</option>`;
+        return;
+      }
+      els.looseProductSelect.innerHTML = looseProducts
+        .map(
+          (p) => `<option value="${p.id}" data-unit="${escapeHtml(p.unit)}">${escapeHtml(p.display_name)} (${fmtQty(p.quantity)} ${escapeHtml(p.unit)} left)</option>`
+        )
+        .join("");
+      updateBulkPreview();
+    } catch (e) {
+      els.looseProductSelect.innerHTML = `<option value="">Failed to load loose items</option>`;
+    }
+  }
+
+  function switchScanTab(tab) {
+    const isAI = tab === "ai";
+    els.tabScanAI.classList.toggle("active", isAI);
+    els.tabScanAI.setAttribute("aria-selected", String(isAI));
+    els.tabUnlabelled.classList.toggle("active", !isAI);
+    els.tabUnlabelled.setAttribute("aria-selected", String(!isAI));
+    els.panelScanAI.classList.toggle("hidden", !isAI);
+    els.panelUnlabelled.classList.toggle("hidden", isAI);
+    if (!isAI && !looseProducts.length) {
+      loadLooseProducts();
+    }
+  }
+
+  function updateBulkPreview() {
+    const selected = looseProducts.find((p) => String(p.id) === els.looseProductSelect.value);
+    const unit = selected ? selected.unit : "units";
+    if (looseMode === "direct") {
+      const qty = Number(els.looseQtyInput.value || 0);
+      if (qty > 0) {
+        els.bulkPreview.textContent = `Will add +${fmtQty(qty)} ${unit} to ${selected ? selected.display_name : "selected item"}.`;
+        els.bulkPreview.classList.remove("hidden");
+      } else {
+        els.bulkPreview.classList.add("hidden");
+      }
+      return;
+    }
+    const packs = Number(els.bulkPackCount.value || 0);
+    const size = Number(els.bulkPackSize.value || 0);
+    const totalQty = packs * size;
+    const totalCost = Number(els.bulkTotalCost.value || 0);
+    if (totalQty > 0) {
+      let msg = `Will add +${fmtQty(totalQty)} ${unit} (${packs} × ${fmtQty(size)} ${unit})`;
+      if (totalCost > 0 && window.NGI_USER?.isSuperuser) {
+        msg += ` · New buy price: ${fmtKES(totalCost / totalQty)}/${unit}`;
+      }
+      els.bulkPreview.textContent = msg;
+      els.bulkPreview.classList.remove("hidden");
+    } else {
+      els.bulkPreview.classList.add("hidden");
+    }
+  }
+
+  els.tabScanAI.addEventListener("click", () => switchScanTab("ai"));
+  els.tabUnlabelled.addEventListener("click", () => switchScanTab("loose"));
+
+  els.modeDirectBtn.addEventListener("click", () => {
+    looseMode = "direct";
+    els.modeDirectBtn.classList.add("active");
+    els.modeBreakBulkBtn.classList.remove("active");
+    els.directFields.classList.remove("hidden");
+    els.breakBulkFields.classList.add("hidden");
+    updateBulkPreview();
+  });
+
+  els.modeBreakBulkBtn.addEventListener("click", () => {
+    looseMode = "bulk";
+    els.modeBreakBulkBtn.classList.add("active");
+    els.modeDirectBtn.classList.remove("active");
+    els.directFields.classList.add("hidden");
+    els.breakBulkFields.classList.remove("hidden");
+    updateBulkPreview();
+  });
+
+  els.loosePresets.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-loose-qty]");
+    if (btn) {
+      els.looseQtyInput.value = btn.dataset.looseQty;
+      updateBulkPreview();
+    }
+  });
+
+  [els.looseProductSelect, els.looseQtyInput, els.bulkPackCount, els.bulkPackSize, els.bulkTotalCost].forEach(
+    (el) => el.addEventListener("input", updateBulkPreview)
+  );
+
+  els.looseRestockForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const productId = els.looseProductSelect.value;
+    if (!productId) {
+      showToast("Please select a loose/unlabelled product.", true);
+      return;
+    }
+
+    let qty = 0;
+    let note = "Unlabelled / loose stock restock";
+    const payload = {};
+
+    if (looseMode === "direct") {
+      qty = Number(els.looseQtyInput.value || 0);
+    } else {
+      const packs = Number(els.bulkPackCount.value || 0);
+      const size = Number(els.bulkPackSize.value || 0);
+      qty = packs * size;
+      note = `Break bulk: ${packs} × ${size} pack`;
+      const totalCost = Number(els.bulkTotalCost.value || 0);
+      if (totalCost > 0 && qty > 0 && window.NGI_USER?.isSuperuser) {
+        payload.buying_price = (totalCost / qty).toFixed(2);
+      }
+    }
+
+    if (qty <= 0) {
+      showToast("Quantity must be greater than zero.", true);
+      return;
+    }
+    payload.quantity = String(qty);
+    payload.note = note;
+
+    els.submitLooseBtn.disabled = true;
+    try {
+      const res = await apiFetch(`/api/products/${productId}/restock/`, {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      showToast(`Added +${fmtQty(qty)} ${res.product.unit} to ${res.product.display_name}`);
+      looseProducts = [];
+      closeScanModal();
+      await Promise.all([loadProducts(), loadSummary()]);
+    } catch (err) {
+      showToast(err.message, true);
+    } finally {
+      els.submitLooseBtn.disabled = false;
+    }
+  });
 
   // Auto-open Scan modal if navigated from Django Admin (?scan=1)
   if (window.NGI_USER?.isStaff && new URLSearchParams(window.location.search).get("scan") === "1") {
