@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nanyuki General Insight — Duka Inventory</title>
+  <link rel="stylesheet" href="{% static 'inventory/styles.css' %}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">NG</div>
+        <div>
+          <h1>Nanyuki General Insight</h1>
+          <p class="subtitle">General Shop Inventory, Search &amp; Quick Sales</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="openScanBtn" class="btn btn-outline" type="button">Scan Stock (AI)</button>
+        <button id="toggleLogsBtn" class="btn btn-outline" type="button">Activity Log</button>
+        <a href="/admin/" class="btn btn-primary">Admin Panel</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary Row -->
+    <section class="kpi-grid" aria-label="Shop summary">
+      <div class="kpi-card">
+        <span class="kpi-label">Active Products</span>
+        <strong class="kpi-value" id="kpiTotalProducts">—</strong>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <span class="kpi-label">Low Stock</span>
+        <strong class="kpi-value" id="kpiLowStock">—</strong>
+      </div>
+      <div class="kpi-card kpi-danger">
+        <span class="kpi-label">Out of Stock</span>
+        <strong class="kpi-value" id="kpiOutOfStock">—</strong>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Today's Revenue</span>
+        <strong class="kpi-value" id="kpiTodayRevenue">KES —</strong>
+      </div>
+      <div class="kpi-card kpi-success">
+        <span class="kpi-label">Today's Profit</span>
+        <strong class="kpi-value" id="kpiTodayProfit">KES —</strong>
+      </div>
+    </section>
+
+    <!-- Sticky Search & Suggestive Autocomplete -->
+    <section class="search-panel">
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">&#128269;</span>
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Search product, brand, size or Swahili alias (e.g. unga, mafuta, sukari, kasuku, ndengu)..."
+          autocomplete="off"
+          aria-label="Search inventory"
+        />
+        <button id="clearSearchBtn" class="search-clear hidden" type="button" aria-label="Clear search">&times;</button>
+        <div id="suggestDropdown" class="suggest-dropdown hidden" role="listbox" aria-label="Search suggestions"></div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="filter-bar">
+        <div id="categoryChips" class="chip-row" aria-label="Categories">
+          <button class="chip active" data-category="">All Categories</button>
+        </div>
+        <div class="filter-controls">
+          <button class="chip chip-status" id="filterInStock" type="button">In Stock</button>
+          <button class="chip chip-status" id="filterLowStock" type="button">Low Stock</button>
+          <button class="chip chip-status" id="filterOutOfStock" type="button">Out of Stock</button>
+          <select id="sortSelect" class="select-control" aria-label="Sort products">
+            <option value="name">Sort: Name (A–Z)</option>
+            <option value="selling_price">Price: Low to High</option>
+            <option value="-selling_price">Price: High to Low</option>
+            <option value="quantity">Stock: Low to High</option>
+            <option value="-quantity">Stock: High to Low</option>
+            <option value="-updated_at">Recently Updated</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Header -->
+    <div class="results-header">
+      <h2 id="resultsTitle">All Inventory Items</h2>
+      <span id="resultsCount" class="muted">0 items</span>
+    </div>
+
+    <!-- Product Grid -->
+    <section id="productGrid" class="product-grid" aria-live="polite"></section>
+    <div id="emptyState" class="empty-state hidden">
+      <p>No products match your search or filters.</p>
+      <button id="resetFiltersBtn" class="btn btn-outline" type="button">Reset Filters</button>
+    </div>
+  </main>
+
+  <!-- Recent Stock Activity Drawer -->
+  <aside id="logsDrawer" class="drawer hidden" aria-label="Recent stock activity">
+    <div class="drawer-header">
+      <h3>Recent Stock Activity</h3>
+      <button id="closeLogsBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div id="logsList" class="drawer-body"></div>
+  </aside>
+  <div id="drawerBackdrop" class="backdrop hidden"></div>
+
+  <!-- Custom Sale / Restock Modal -->
+  <div id="actionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="modalTitle">Record Action</h3>
+        <button id="closeModalBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <form id="actionForm" class="modal-body">
+        <p id="modalProductInfo" class="modal-info"></p>
+        <label class="field">
+          <span id="modalQtyLabel">Quantity</span>
+          <input id="modalQtyInput" type="number" required min="0.001" step="0.001" />
+        </label>
+        <div id="modalQuickQty" class="quick-qty-row"></div>
+        <label class="field hidden" id="modalPriceField">
+          <span>New Buying Price (KES, optional)</span>
+          <input id="modalPriceInput" type="number" min="0" step="0.01" placeholder="Leave blank to keep current" />
+        </label>
+        <label class="field">
+          <span>Note (optional)</span>
+          <input id="modalNoteInput" type="text" maxlength="255" placeholder="e.g., Customer cash sale / Supplier delivery" />
+        </label>
+        <div class="modal-footer">
+          <button id="cancelModalBtn" class="btn btn-outline" type="button">Cancel</button>
+          <button id="submitModalBtn" class="btn btn-primary" type="submit">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scan New Stock (Gemini Vision) Modal -->
+  <div id="scanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 id="scanModalTitle">Scan New Stock (Gemini Vision AI)</h3>
+        <button id="closeScanBtn" class="icon-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-info">
+          Upload or take a photo of a <strong>product label</strong> or a <strong>supplier delivery note</strong>.
+          AI will read the names &amp; quantities and match them to your existing inventory for confirmation.
+          <em>Requires Admin login &amp; <code>GEMINI_API_KEY</code>.</em>
+        </p>
+        <div class="scan-controls">
+          <input id="scanFileInput" type="file" accept="image/*" capture="environment" />
+          <select id="scanModeSelect" class="select-control" aria-label="Scan mode">
+            <option value="auto">Auto Detect</option>
+            <option value="single_label">Single Product Label</option>
+            <option value="delivery_note">Supplier Delivery Note</option>
+          </select>
+          <button id="analyzeScanBtn" class="btn btn-primary" type="button">Analyze Image</button>
+        </div>
+        <div id="scanPreviewWrap" class="scan-preview-wrap hidden">
+          <img id="scanPreviewImg" alt="Preview of scanned stock image" />
+        </div>
+        <div id="scanStatus" class="muted hidden"></div>
+        <div id="scanResultsWrap" class="scan-results-wrap hidden">
+          <table class="scan-table">
+            <thead>
+              <tr>
+                <th>Add</th>
+                <th>Detected Label</th>
+                <th>Matched Inventory Product</th>
+                <th>Match</th>
+                <th>Qty</th>
+                <th>Buy Price</th>
+              </tr>
+            </thead>
+            <tbody id="scanResultsBody"></tbody>
+          </table>
+        </div>
+        <div class="modal-footer">
+          <button id="cancelScanBtn" class="btn btn-outline" type="button">Close</button>
+          <button id="confirmScanBtn" class="btn btn-primary hidden" type="button">Confirm &amp; Add Selected Stock</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script>
+    window.NGI_USER = {
+      isStaff: {{ is_staff|yesno:"true,false" }},
+      isSuperuser: {{ is_superuser|yesno:"true,false" }}
+    };
+  </script>
+  <script src="{% static 'inventory/app.js' %}"></script>
+</body>
+</html>
