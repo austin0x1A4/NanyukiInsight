@@ -535,9 +535,16 @@
   function closeScanModal() {
     els.scanModal.classList.add("hidden");
   }
-  els.openScanBtn.addEventListener("click", openScanModal);
+  if (els.openScanBtn) {
+    els.openScanBtn.addEventListener("click", openScanModal);
+  }
   els.closeScanBtn.addEventListener("click", closeScanModal);
   els.cancelScanBtn.addEventListener("click", closeScanModal);
+
+  // Auto-open Scan modal if navigated from Django Admin (?scan=1)
+  if (window.NGI_USER?.isStaff && new URLSearchParams(window.location.search).get("scan") === "1") {
+    openScanModal();
+  }
 
   els.scanFileInput.addEventListener("change", () => {
     const file = els.scanFileInput.files[0];

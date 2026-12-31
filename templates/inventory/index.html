@@ -18,7 +18,9 @@
         </div>
       </div>
       <div class="topbar-actions">
+        {% if is_staff %}
         <button id="openScanBtn" class="btn btn-outline" type="button">Scan Stock (AI)</button>
+        {% endif %}
         <button id="toggleLogsBtn" class="btn btn-outline" type="button">Activity Log</button>
         <a href="/admin/" class="btn btn-primary">Admin Panel</a>
       </div>
