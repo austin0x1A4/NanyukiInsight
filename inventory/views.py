@@ -51,6 +51,7 @@ class CategoryViewSet(viewsets.ReadOnlyModelViewSet):
 class StockLogViewSet(viewsets.ReadOnlyModelViewSet):
     queryset = StockLog.objects.select_related("product").all()
     serializer_class = StockLogSerializer
+    permission_classes = [permissions.IsAdminUser]
     filterset_fields = ["product", "reason"]
 
 
@@ -92,7 +93,7 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         return Response(ProductSuggestSerializer(filtered, many=True).data)
 
-    @action(detail=True, methods=["post"], url_path="sell", permission_classes=[permissions.AllowAny])
+    @action(detail=True, methods=["post"], url_path="sell", permission_classes=[permissions.IsAdminUser])
     def sell(self, request, pk=None):
         """Quick Record Sale: atomically deduct stock and log sale."""
         serializer = QuickSaleSerializer(data=request.data)
@@ -141,7 +142,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             status=status.HTTP_200_OK,
         )
 
-    @action(detail=True, methods=["post"], url_path="restock", permission_classes=[permissions.AllowAny])
+    @action(detail=True, methods=["post"], url_path="restock", permission_classes=[permissions.IsAdminUser])
     def restock(self, request, pk=None):
         """Add incoming deliveries and automatically record a StockLog entry."""
         serializer = RestockSerializer(data=request.data)

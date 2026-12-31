@@ -51,6 +51,9 @@ class InventoryAPITests(TestCase):
         self.assertEqual(res.data[0]["id"], self.flour.id)
 
     def test_quick_sale_fractional_and_log(self):
+        User = get_user_model()
+        staff = User.objects.create_user("staff1", "s1@example.com", "pass1234", is_staff=True)
+        self.client.force_authenticate(user=staff)
         res = self.client.post(f"/api/products/{self.sugar.id}/sell/", {"quantity": "0.5"}, format="json")
         self.assertEqual(res.status_code, 200)
         self.sugar.refresh_from_db()
@@ -59,14 +62,23 @@ class InventoryAPITests(TestCase):
         self.assertEqual(StockLog.objects.filter(product=self.sugar, reason="sale").count(), 1)
 
     def test_reject_fractional_sale_on_whole_item(self):
+        User = get_user_model()
+        staff = User.objects.create_user("staff2", "s2@example.com", "pass1234", is_staff=True)
+        self.client.force_authenticate(user=staff)
         res = self.client.post(f"/api/products/{self.flour.id}/sell/", {"quantity": "0.5"}, format="json")
         self.assertEqual(res.status_code, 400)
 
     def test_reject_oversell(self):
+        User = get_user_model()
+        staff = User.objects.create_user("staff3", "s3@example.com", "pass1234", is_staff=True)
+        self.client.force_authenticate(user=staff)
         res = self.client.post(f"/api/products/{self.flour.id}/sell/", {"quantity": "5"}, format="json")
         self.assertEqual(res.status_code, 400)
 
     def test_restock_updates_quantity_and_buying_price(self):
+        User = get_user_model()
+        staff = User.objects.create_user("staff4", "s4@example.com", "pass1234", is_staff=True)
+        self.client.force_authenticate(user=staff)
         res = self.client.post(
             f"/api/products/{self.flour.id}/restock/",
             {"quantity": "10", "buying_price": "140.00"},

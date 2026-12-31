@@ -127,7 +127,10 @@
     return data;
   }
 
+  const isStaff = Boolean(window.NGI_USER?.isStaff);
+
   async function loadSummary() {
+    if (!isStaff || !els.kpiTotalProducts) return;
     try {
       const s = await apiFetch("/api/summary/");
       els.kpiTotalProducts.textContent = s.total_products;
@@ -213,18 +216,12 @@
             </div>
 
             <div class="price-row">
+              ${isStaff ? `<div class="price-cell"><span>Buy</span><strong>${fmtKES(p.buying_price)}</strong></div>` : ""}
               <div class="price-cell">
-                <span>Buy</span>
-                <strong>${fmtKES(p.buying_price)}</strong>
-              </div>
-              <div class="price-cell">
-                <span>Sell</span>
+                <span>${isStaff ? "Sell" : "Price"}</span>
                 <strong>${fmtKES(p.selling_price)}</strong>
               </div>
-              <div class="price-cell">
-                <span>Profit</span>
-                <strong class="${profitClass}">${fmtKES(p.profit_per_unit)} (${p.profit_margin_pct}%)</strong>
-              </div>
+              ${isStaff ? `<div class="price-cell"><span>Profit</span><strong class="${profitClass}">${fmtKES(p.profit_per_unit)} (${p.profit_margin_pct}%)</strong></div>` : ""}
             </div>
 
             <div class="stock-row">
@@ -232,12 +229,12 @@
               ${p.allow_fractional ? `<span class="loose-tag">Loose / Fractional</span>` : ""}
             </div>
 
-            <div class="card-actions">
+            ${isStaff ? `<div class="card-actions">
               <button class="btn btn-sell" data-quick-sell="${p.id}" data-qty="1" ${Number(p.quantity) < 1 ? "disabled" : ""}>-1 Sale</button>
               ${fracButtons}
               <button class="btn btn-restock" data-open-sell="${p.id}" ${out ? "disabled" : ""}>Custom</button>
               <button class="btn btn-restock" data-open-restock="${p.id}">+ Restock</button>
-            </div>
+            </div>` : ""}
           </article>
         `;
       })
@@ -269,7 +266,7 @@
               </div>
               <div class="suggest-actions">
                 <span class="suggest-price">${fmtKES(item.selling_price)}</span>
-                <button class="btn btn-sell" type="button" data-quick-sell="${item.id}" data-qty="1" ${Number(item.quantity) < 1 ? "disabled" : ""}>-1</button>
+                ${isStaff ? `<button class="btn btn-sell" type="button" data-quick-sell="${item.id}" data-qty="1" ${Number(item.quantity) < 1 ? "disabled" : ""}>-1</button>` : ""}
               </div>
             </div>
           `
@@ -542,7 +539,9 @@
     els.logsDrawer.classList.add("hidden");
     els.drawerBackdrop.classList.add("hidden");
   }
-  els.toggleLogsBtn.addEventListener("click", openLogs);
+  if (els.toggleLogsBtn) {
+    els.toggleLogsBtn.addEventListener("click", openLogs);
+  }
   els.closeLogsBtn.addEventListener("click", closeLogs);
   els.drawerBackdrop.addEventListener("click", closeLogs);
 

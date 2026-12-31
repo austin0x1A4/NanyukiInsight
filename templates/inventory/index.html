@@ -20,15 +20,16 @@
       <div class="topbar-actions">
         {% if is_staff %}
         <button id="openScanBtn" class="btn btn-outline" type="button">Scan Stock (AI)</button>
-        {% endif %}
         <button id="toggleLogsBtn" class="btn btn-outline" type="button">Activity Log</button>
+        {% endif %}
         <a href="/admin/" class="btn btn-primary">Admin Panel</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <!-- KPI Summary Row -->
+    <!-- KPI Summary Row (Staff/Admin Only) -->
+    {% if is_staff %}
     <section class="kpi-grid" aria-label="Shop summary">
       <div class="kpi-card">
         <span class="kpi-label">Active Products</span>
@@ -51,6 +52,7 @@
         <strong class="kpi-value" id="kpiTodayProfit">KES —</strong>
       </div>
     </section>
+    {% endif %}
 
     <!-- Sticky Search & Suggestive Autocomplete -->
     <section class="search-panel">
