@@ -4,46 +4,55 @@ from inventory.models import Category, Product, StockLog
 
 
 SEED_DATA = [
-    # Flour & Cereals
-    ("Flour & Cereals", "Maize Flour", "Pembe", "2kg", "packet", False, "135.00", "160.00", "18", "5", "unga, sembe, ugali, mahindi"),
-    ("Flour & Cereals", "Maize Flour", "Jogoo", "1kg", "packet", False, "72.00", "85.00", "4", "6", "unga, sembe, ugali, mahindi"),
-    ("Flour & Cereals", "Wheat Flour", "Exe", "2kg", "packet", False, "170.00", "195.00", "12", "4", "unga ya ngano, chapati, mandazi"),
-    ("Flour & Cereals", "Wheat Flour", "Ajab", "1kg", "packet", False, "88.00", "105.00", "10", "5", "unga ya ngano, chapati"),
-    ("Flour & Cereals", "Pishori Rice (Loose)", "Mwea", "per kg", "kg", True, "165.00", "200.00", "24.5", "5", "mchele, rice, loose"),
-    ("Flour & Cereals", "Sugar (Loose)", "Kabras", "per kg", "kg", True, "132.00", "155.00", "18.25", "5", "sukari, sugar, loose"),
-    ("Flour & Cereals", "Table Salt", "Kensalt", "500g", "packet", False, "22.00", "30.00", "22", "6", "chumvi, salt"),
-    ("Flour & Cereals", "Green Grams (Loose)", "Local", "per kg", "kg", True, "140.00", "175.00", "9.5", "3", "ndengu, pojo, loose"),
-    # Oils & Fats
-    ("Oils & Fats", "Cooking Oil", "Elianto", "1L", "L", False, "265.00", "310.00", "8", "3", "mafuta, oil, kupika"),
-    ("Oils & Fats", "Cooking Oil", "Fresh Fri", "500ml", "ml", False, "140.00", "165.00", "14", "4", "mafuta, oil, kupika"),
-    ("Oils & Fats", "Cooking Fat", "Kasuku", "500g", "g", False, "125.00", "150.00", "3", "5", "mafuta, kasuku, fat"),
-    ("Oils & Fats", "Cooking Fat", "Kimbo", "250g", "g", False, "68.00", "85.00", "16", "5", "mafuta, kimbo, fat"),
-    # Personal Care & Household
-    ("Personal Care & Household", "Toothpaste", "Colgate", "100ml", "piece", False, "115.00", "140.00", "15", "4", "dawa ya meno, toothpaste"),
-    ("Personal Care & Household", "Toothpaste", "Close-Up", "50ml", "piece", False, "62.00", "80.00", "2", "5", "dawa ya meno, toothpaste"),
-    ("Personal Care & Household", "Bar Soap", "Menengai", "1 bar", "piece", False, "145.00", "170.00", "20", "6", "sabuni, bar soap, kipande"),
-    ("Personal Care & Household", "Washing Powder", "Omo", "500g", "packet", False, "165.00", "195.00", "11", "4", "sabuni ya unga, detergent"),
-    ("Personal Care & Household", "Safety Matches", "Rhino", "1 box", "box", False, "3.50", "5.00", "45", "10", "kiberiti, matches"),
-    # Beverages & Breakfast
-    ("Beverages & Breakfast", "Tea Leaves", "Ketepa", "100g", "packet", False, "52.00", "65.00", "16", "5", "majani chai, tea"),
-    ("Beverages & Breakfast", "Long-Life Milk", "Brookside", "500ml", "packet", False, "55.00", "65.00", "24", "8", "maziwa, milk"),
-    ("Beverages & Breakfast", "Margarine", "Blue Band", "250g", "g", False, "95.00", "115.00", "7", "3", "siagi, blue band, margarine"),
-    ("Beverages & Breakfast", "White Bread", "Broadways", "400g", "piece", False, "58.00", "65.00", "0", "4", "mkate, bread"),
-    # Stationery
-    ("Stationery", "Exercise Book", "Kartasi", "96 pages", "piece", False, "35.00", "50.00", "30", "10", "daftari, kitabu, book"),
-    ("Stationery", "Ballpoint Pen (Blue)", "Bic", "Single", "piece", False, "10.00", "15.00", "50", "15", "kalamu, biro, pen"),
-    ("Stationery", "HB Pencil", "Staedtler", "Single", "piece", False, "8.00", "15.00", "28", "10", "penseli, pencil"),
-    # Footwear & Misc
-    ("Footwear & Misc", "Open Sandals", "Bata", "Size 42", "pair", False, "380.00", "480.00", "5", "2", "ndara, slippers, sandals, viatu"),
-    ("Footwear & Misc", "Gumboots", "Bata", "Size 43", "pair", False, "650.00", "850.00", "3", "2", "gumboots, viatu vya mvua"),
-    ("Footwear & Misc", "Plastic Basin", "Kenpoly", "Medium", "piece", False, "140.00", "190.00", "9", "3", "beseni, basin, bucket"),
+    # Household & Cleaning
+    ("Household & Cleaning", "Matchboxes (60 sticks)", "Kifaru Kubwa", "60 sticks", "box", False, "3.50", "5.00", "20", "5", "kiberiti, kibiriti, matches, kifaru"),
+    ("Household & Cleaning", "Steelwool (30 pcs)", "Sokoni", "30 pcs", "packet", False, "180.00", "220.00", "5", "2", "stiliwuli, steel wool, scrubber, sokoni"),
+    ("Household & Cleaning", "Hand Napkins (12 pcs)", "UMA", "12 pcs", "packet", False, "120.00", "150.00", "10", "3", "napkins, serviettes, uma"),
+    ("Household & Cleaning", "Soft Serviettes", "Fau", "1 pack", "packet", False, "45.00", "60.00", "15", "5", "serviettes, tissue, fau"),
+    ("Household & Cleaning", "Paper Towels / Serviettes", "Toasty", "1 pack", "packet", False, "65.00", "85.00", "12", "4", "toasty, toat, paper towel, serviettes"),
+    ("Household & Cleaning", "Toilet Rolls (2-ply)", "Dawn", "1 roll", "piece", False, "30.00", "40.00", "24", "8", "toilet paper, tissue, tishu, dawn"),
+    ("Household & Cleaning", "60W Bulb", "Osram", "60W", "piece", False, "55.00", "80.00", "10", "3", "taa, bulb, globe, osram"),
+    ("Household & Cleaning", "Black Padlock with Keys", "Generic", "Medium", "piece", False, "150.00", "220.00", "6", "2", "kufuli, padlock, lock, funguo"),
+    # Flour, Oils & Food
+    ("Flour, Oils & Food", "Cooking Oil", "Postman", "1L", "L", False, "240.00", "280.00", "10", "3", "mafuta, kupika, oil, postman"),
+    ("Flour, Oils & Food", "Premium Wheat Flour", "Raha", "2kg", "packet", False, "165.00", "190.00", "12", "4", "unga, unga ya ngano, chapati, raha"),
+    ("Flour, Oils & Food", "Wheat Flour (Laini)", "Dola", "2kg", "packet", False, "160.00", "185.00", "12", "4", "unga, unga ya ngano, laini, dola"),
+    ("Flour, Oils & Food", "Koko Coffee Biscuits", "Sunveat", "33g", "packet", False, "15.00", "20.00", "30", "10", "biskuti, biscuits, koko, coffee, sunveat"),
+    ("Flour, Oils & Food", "Empty Returnable Glass Soda Bottles", "Krest / Fanta", "300ml", "piece", False, "15.00", "25.00", "24", "6", "chupa, soda, bottle, krest, fanta, glass"),
+    # Personal Care
+    ("Personal Care", "Sanitary Pads", "My Girl", "1 pack", "packet", False, "65.00", "85.00", "15", "5", "pads, sanitary, sodo, my girl"),
+    ("Personal Care", "Sanitary Pads", "Sunny Girl", "1 pack", "packet", False, "65.00", "85.00", "15", "5", "pads, sanitary, sodo, sunny girl"),
+    ("Personal Care", "Shoe Cream (Black)", "Smaton", "70g", "piece", False, "95.00", "130.00", "10", "3", "rangi ya viatu, polish, kiwi, shoe cream, smaton"),
+    # Clothing & Accessories
+    ("Clothing & Accessories", "Baby/Toddler Clothing (Pink/Blue/White)", "Assorted", "Assorted", "piece", False, "150.00", "250.00", "12", "3", "nguo za mtoto, baby, toddler, pink, blue, white"),
+    ("Clothing & Accessories", "White Cloth / Towel (Black & Gold Border)", "Assorted", "1 piece", "piece", False, "120.00", "180.00", "8", "2", "taulo, towel, kitambaa, white, gold, black"),
+    ("Clothing & Accessories", "Assorted Baby/Kids' Socks", "Assorted", "1 pair", "pair", False, "35.00", "60.00", "20", "5", "soksi, socks, baby, kids"),
+    ("Clothing & Accessories", "Women's Underwear / Briefs (8217)", "8217", "Assorted", "piece", False, "70.00", "120.00", "18", "5", "chupi, briefs, underwear, women, 8217"),
+    ("Clothing & Accessories", "Hair Scrunchies / Ties", "Assorted", "1 piece", "piece", False, "10.00", "20.00", "30", "10", "nywele, scrunchie, hair tie, band"),
+    ("Clothing & Accessories", "Assorted Beaded Bracelets", "Assorted", "1 piece", "piece", False, "30.00", "60.00", "20", "5", "bangili, shanga, bracelet, beads"),
+    # Crafts, Sewing & Party
+    ("Crafts, Sewing & Party", "Sewing Thread Cones", "Assorted", "1 cone", "piece", False, "45.00", "70.00", "15", "4", "uzi, thread, sewing, kushona, cone"),
+    ("Crafts, Sewing & Party", "Plastic Balloon Sticks / Stems", "Assorted", "1 pack", "packet", False, "50.00", "80.00", "10", "3", "puto, balloon, stick, stem, party"),
 ]
 
 
 class Command(BaseCommand):
-    help = "Seed Nanyuki General Insight with sample Kenyan general shop (duka) products."
+    help = "Seed Nanyuki General Insight with the shop's real inventory items."
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--replace",
+            action="store_true",
+            help="Delete existing products, categories, and stock logs before seeding.",
+        )
 
     def handle(self, *args, **options):
+        if options["replace"]:
+            StockLog.objects.all().delete()
+            Product.objects.all().delete()
+            Category.objects.all().delete()
+            self.stdout.write(self.style.WARNING("Cleared existing inventory data."))
+
         created_count = 0
         for cat_name, name, brand, size_label, unit, allow_frac, buy, sell, qty, low, kw in SEED_DATA:
             category, _ = Category.objects.get_or_create(name=cat_name)
